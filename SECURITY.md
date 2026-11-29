@@ -29,6 +29,17 @@ Because a 4-digit PIN has only 10,000 possibilities, the hash is not the main de
 - Device-owner mode removes the first-use confirmation dialog and lets Android disable the status bar. It is granted only by an explicit ADB command and can be revoked from the parent screen.
 - With inert touch mode enabled, `dispatchTouchEvent` consumes every touch while locked and the PIN pad is hidden. Volume Up is counted five times within three seconds to reveal the pad; volume events are consumed so they do not change media volume or give the child feedback. The pad hides again after 20 seconds without input. The PIN is still required to unlock, so guessing the reveal sequence alone is not enough.
 
+## Locking another app
+
+Blocking touch outside BabyLock cannot be done with Android's standard app permissions. This option uses a full-screen transparent `TYPE_APPLICATION_OVERLAY` window from a foreground service, which requires the user to grant **Display over other apps** (`SYSTEM_ALERT_WINDOW`) in Settings. The overlay view is clickable, has no `FLAG_NOT_TOUCHABLE`, and consumes every touch so the app underneath does not receive it. It is deliberately non-focusable so Android does not hide it while another app is in front, and so it does not steal hardware keys from that app. Unlocking is a broadcast action on the persistent notification, which only the parent can reach.
+
+Consequences of that design:
+
+- The permission is powerful and must be granted deliberately; BabyLock does not request it until you use this option.
+- System UI such as the notification shade and power button may remain reachable; the overlay blocks app touches, not hardware or system surfaces.
+- Overlay behavior varies by Android version and manufacturer. Verify it on the actual phone before relying on it.
+- The app still has no `INTERNET` permission and no network code.
+
 ## Out of scope
 
 - Physical power-off, reboot, SIM removal, and the emergency dialer are system behaviors the app cannot block.

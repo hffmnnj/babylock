@@ -15,18 +15,19 @@ The "baby lock" apps on the Play Store ask for permissions and ship SDKs that ar
 - The lock screen appears above the system keyguard after the screen is turned off and on, and screenshots of it are blocked.
 - Rate limiting: five wrong PINs trigger a 30-second cooldown.
 - Inert touch mode (on by default): while locked, the screen ignores every tap. The parent presses Volume Up five times within three seconds to reveal the PIN pad, then enters the PIN. The pad hides again after 20 seconds of inactivity.
+- Lock another app: hand a different app to the child with touch blocked. You get five seconds to switch apps, then a transparent overlay consumes touches everywhere until you tap Unlock in the notification.
 - Optional device-owner mode for a stronger lock, with a button to remove ownership again.
 - No `INTERNET` permission. No backups of the PIN. Nothing is copied off the device.
 
 ## Download and install
 
-Get `BabyLock-v1.0.1.apk` from the [latest release](../../releases/latest).
+Get `BabyLock-v1.1.0.apk` from the [latest release](../../releases/latest).
 
 Verify it before installing:
 
 ```sh
-sha256sum BabyLock-v1.0.1.apk
-# 31aff627e71422e7ff8f1daa2dde616738569b173811bacc999561864106f7ca
+sha256sum BabyLock-v1.1.0.apk
+# 91cd9115ba8390fd17cc9da368aeab42dbab38e4e5820860d4d94dd653afe00c
 
 apksigner verify --print-certs BabyLock-v1.0.0.apk
 # Signer certificate SHA-256 digest:
@@ -71,6 +72,20 @@ To undo it, unlock the app and tap **Remove device ownership** on the parent scr
 - With that toggle off, the PIN pad is visible immediately and taps work as before.
 - The correct PIN exits kiosk mode and returns to the parent screen.
 - **Change PIN** is available only after unlocking.
+
+## Hand over a different app
+
+Use this when the child should watch something in another app but must not tap around.
+
+1. Grant BabyLock **Display over other apps** once: on the parent screen, tap **Lock another app** and enable it in Android Settings, then return.
+2. Tap **Lock another app** again, or press **Volume Down then Volume Up** within one second.
+3. BabyLock steps aside. You have **five seconds** to open the app the child will use.
+4. After five seconds a transparent overlay blocks all touch. The app underneath keeps running and drawing.
+5. To release it, pull down the notification shade and tap **Unlock** on BabyLock's notification. Touch returns to normal and you stay in whatever app is open.
+
+The keybind only works while BabyLock is open. Once blocking is active, the notification is the release path, so a child who has the phone cannot accidentally undo it. If you cannot reach the notification, an ADB escape hatch is `adb shell am start -a babylock.action.UNLOCK`.
+
+Android hides overlays on a few security-sensitive screens such as permission dialogs, so blocking may pause there. Verify the behavior on your own phone before relying on it.
 
 ## What it does not do
 

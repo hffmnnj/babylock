@@ -4,7 +4,9 @@ import android.app.Activity;
 import android.app.KeyguardManager;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
+import android.content.Intent;
 import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -64,6 +66,7 @@ public class MainActivity extends Activity {
     private boolean keypadRevealed;
     private int volumePresses;
     private long firstVolumePressAt;
+    private long lastVolumeDownAt;
     private int pinLength;
     private final StringBuilder entered = new StringBuilder();
     private final Handler handler = new Handler();
@@ -130,6 +133,12 @@ public class MainActivity extends Activity {
                 showScreen(Screen.SETUP);
             }
         });
+        findViewById(R.id.lockOtherButton).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startOtherAppLock();
+            }
+        });
         findViewById(R.id.releaseOwnerButton).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -149,6 +158,15 @@ public class MainActivity extends Activity {
 
         buildKeypad();
         showScreen(pinStore.hasPin() ? Screen.PARENT : Screen.SETUP);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == 42 && results.length > 0
+                && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            startOtherAppLock();
+        }
     }
 
     @Override
@@ -176,6 +194,20 @@ public class MainActivity extends Activity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (screen == Screen.PARENT) {
+            if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+                lastVolumeDownAt = SystemClock.elapsedRealtime();
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
+                long now = SystemClock.elapsedRealtime();
+                if (lastVolumeDownAt > 0L && now - lastVolumeDownAt <= 1_000L) {
+                    lastVolumeDownAt = 0L;
+                    startOtherAppLock();
+                }
+                return true;
+            }
+        }
         if (screen == Screen.LOCKED && touchLockEnabled && !keypadRevealed) {
             if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
                 long now = SystemClock.elapsedRealtime();
@@ -413,6 +445,30 @@ public class MainActivity extends Activity {
         } catch (SecurityException e) {
             Toast.makeText(this, R.string.ownership_remove_failed, Toast.LENGTH_LONG).show();
         }
+    }
+
+    private void startOtherAppLock() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 42);
+            return;
+        }
+        if (!Settings.canDrawOverlays(this)) {
+            Intent settings = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName()));
+            startActivity(settings);
+            Toast.makeText(this, R.string.overlay_permission_needed, Toast.LENGTH_LONG).show();
+            return;
+        }
+        Intent service = new Intent(this, TouchBlockerService.class);
+        service.putExtra(TouchBlockerService.EXTRA_DELAY_MS, 5_000L);
+        if (Build.VERSION.SDK_INT >= 26) {
+            startForegroundService(service);
+        } else {
+            startService(service);
+        }
+        moveTaskToBack(true);
     }
 
     private boolean isScreenPinningEnabled() {

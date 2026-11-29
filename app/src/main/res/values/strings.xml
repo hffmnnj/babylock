@@ -15,6 +15,12 @@
     <string name="change_pin">Change PIN</string>
     <string name="touch_lock_label">Ignore taps while locked</string>
     <string name="touch_lock_hint">To unlock: press Volume Up 5 times, then enter your PIN.</string>
+    <string name="lock_other_app">Lock another app</string>
+    <string name="lock_other_hint">You get 5 seconds to open the app the child will use. Touch is then blocked everywhere. Press Volume Up 5 times to release it.</string>
+    <string name="overlay_permission_needed">Allow BabyLock to display over other apps in Android Settings, then come back.</string>
+    <string name="blocker_notification_title">Touch blocked</string>
+    <string name="blocker_notification_text">Tap Unlock to release touch.</string>
+    <string name="unlock_action">Unlock</string>
     <string name="release_ownership">Remove device ownership</string>
     <string name="ownership_removed">Device ownership removed</string>
     <string name="ownership_remove_failed">Could not remove device ownership</string>

@@ -175,6 +175,7 @@ No shadows and no layered materials. Hierarchy comes from the paper-to-white ton
 - **Panels and overlays:** Android's own pinning explanation dialog may appear once; after dismissal the lock screen is unchanged.
 - **Hover, focus, selection:** No hover on touch. Focus is cleared when leaving PIN setup so the keyboard does not cover the parent screen.
 - **Inert touch mode:** On by default. While locked, every touch is consumed and only the static title remains. Five Volume Up presses within three seconds reveal the PIN pad; it hides again after 20 seconds without input.
+- **Five-second handoff:** `Lock another app` (or Volume Down then Volume Up) steps BabyLock aside for five seconds so the parent can open the child's app, then a transparent overlay blocks touch everywhere. The notification's Unlock action releases it.
 - **Motion:** None beyond the system's 120ms pressed-state color change; no reduced-motion work is needed because there is no animation.
 
 ## Surfaces
@@ -189,6 +190,11 @@ No shadows and no layered materials. Hierarchy comes from the paper-to-white ton
 - **Job:** Accept the PIN and give nothing else to interact with.
 - **Deviations:** Near-black ground, light status bar icons, `FLAG_SECURE`, appears above the keyguard, back press ignored. In inert mode the keypad, dots, and cooldown text are absent and touches have no effect.
 
+### Cross-app touch blocker
+
+- **Job:** Keep a child inside an app the parent chose, without drawing anything over it.
+- **Deviations:** No BabyLock surfaces are visible. A persistent low-priority notification is the only sign it is active; the overlay is fully transparent and consumes touch.
+
 ## Decisions
 
 | Date | Decision | Why |
@@ -197,3 +203,4 @@ No shadows and no layered materials. Hierarchy comes from the paper-to-white ton
 | 2026-11-29 | Lock task mode instead of a custom overlay | Android blocks home and recents; an overlay cannot. |
 | 2026-11-29 | No animation on the lock screen | The screen's only job is entering a PIN; motion is noise. |
 | 2026-11-29 | Inert touch mode with a volume-key reveal | A child can tap without any effect, while the parent still needs the PIN to unlock. |
+| 2026-11-29 | Transparent overlay for cross-app blocking | Android cannot block touches globally with normal app permissions; the overlay is the only non-root approach and requires an explicit permission grant. |

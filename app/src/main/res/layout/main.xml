@@ -150,6 +150,25 @@
                 android:textColor="@color/primary"
                 android:textSize="@dimen/text_body" />
 
+            <Button
+                android:id="@+id/lockOtherButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_secondary_button"
+                android:text="@string/lock_other_app"
+                android:textColor="@color/primary"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_horizontal"
+                android:text="@string/lock_other_hint"
+                android:textColor="@color/muted"
+                android:textSize="@dimen/text_small" />
+
             <CheckBox
                 android:id="@+id/touchLockToggle"
                 android:layout_width="match_parent"
