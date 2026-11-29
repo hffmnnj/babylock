@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.hffmnnj.babylock'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.hffmnnj.babylock'
+        minSdk 21
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // Signing is supplied only at build time. Never commit a keystore or its passwords.
+    def ksFile = System.getenv('BABYLOCK_STORE_FILE')
+    def ksPass = System.getenv('BABYLOCK_STORE_PASSWORD')
+    def ksAlias = System.getenv('BABYLOCK_KEY_ALIAS')
+    def ksKeyPass = System.getenv('BABYLOCK_KEY_PASSWORD')
+    if (!ksFile) {
+        Properties local = new Properties()
+        File localFile = rootProject.file('local.properties')
+        if (localFile.exists()) {
+            localFile.withInputStream { local.load(it) }
+        }
+        ksFile = local.getProperty('babylock.storeFile')
+        ksPass = local.getProperty('babylock.storePassword')
+        ksAlias = local.getProperty('babylock.keyAlias')
+        ksKeyPass = local.getProperty('babylock.keyPassword')
+    }
+
+    signingConfigs {
+        if (ksFile) {
+            release {
+                storeFile rootProject.file(ksFile)
+                storePassword ksPass
+                keyAlias ksAlias
+                keyPassword ksKeyPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (ksFile) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}

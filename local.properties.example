@@ -1,0 +1,7 @@
+# Copy to local.properties (gitignored) to build a signed release.
+# Use your own keystore; the keystore and passwords must never be committed.
+sdk.dir=/path/to/android-sdk
+babylock.storeFile=/path/to/your/babylock-release.jks
+babylock.storePassword=your-store-password
+babylock.keyAlias=your-key-alias
+babylock.keyPassword=your-key-password

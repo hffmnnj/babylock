@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#F5F3EE</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="ink">#1B1F24</color>
+    <color name="muted">#5A6169</color>
+    <color name="line">#DCDAD3</color>
+    <color name="primary">#2F6F63</color>
+    <color name="primary_pressed">#24574E</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="error">#B3261E</color>
+    <color name="lock_bg">#12161B</color>
+    <color name="lock_surface">#252C35</color>
+    <color name="lock_pressed">#37414D</color>
+    <color name="lock_text">#F2F4F6</color>
+    <color name="lock_muted">#9DA7B2</color>
+</resources>

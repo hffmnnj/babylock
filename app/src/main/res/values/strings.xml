@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BabyLock</string>
+    <string name="setup_title">Set a PIN</string>
+    <string name="change_pin_title">Change PIN</string>
+    <string name="setup_subtitle">Choose 4 to 8 digits. You will use this PIN to unlock the phone.</string>
+    <string name="pin_hint">PIN</string>
+    <string name="confirm_hint">Confirm PIN</string>
+    <string name="save_pin">Save PIN</string>
+    <string name="setup_error">Enter 4 to 8 digits in both fields and make sure they match.</string>
+    <string name="pin_saved">PIN saved</string>
+    <string name="parent_title">Phone is ready</string>
+    <string name="parent_subtitle">Hand the phone to your child when you are ready.</string>
+    <string name="lock_phone">Lock phone</string>
+    <string name="change_pin">Change PIN</string>
+    <string name="release_ownership">Remove device ownership</string>
+    <string name="ownership_removed">Device ownership removed</string>
+    <string name="ownership_remove_failed">Could not remove device ownership</string>
+    <string name="locked_title">Phone is locked</string>
+    <string name="locked_message">Enter the PIN to unlock</string>
+    <string name="wrong_pin">That PIN is not right. Try again.</string>
+    <string name="try_again">Too many tries. Try again in %1$ds</string>
+    <string name="delete">Delete</string>
+    <string name="status_device_owner">Device owner active. Strongest lock.</string>
+    <string name="status_pinning_on">Screen pinning enabled in Settings.</string>
+    <string name="status_pinning_off">Screen pinning is off. See the README for setup.</string>
+    <string name="status_pin_length">PIN length: %1$d digits</string>
+    <string name="lock_task_failed">Could not start kiosk mode. Check the setup instructions.</string>
+</resources>
