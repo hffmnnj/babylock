@@ -18,6 +18,7 @@ final class PinStore {
     private static final String LENGTH = "len";
     private static final String FAILURES = "fails";
     private static final String COOLDOWN = "cooldown";
+    private static final String TOUCH_LOCK = "touch_lock";
     private static final int ITERATIONS = 120_000;
     private static final int SALT_BYTES = 16;
     private static final int MAX_FAILURES = 5;
@@ -31,6 +32,14 @@ final class PinStore {
 
     boolean hasPin() {
         return prefs.getString(HASH, null) != null;
+    }
+
+    boolean isTouchLockEnabled() {
+        return prefs.getBoolean(TOUCH_LOCK, true);
+    }
+
+    void setTouchLockEnabled(boolean enabled) {
+        prefs.edit().putBoolean(TOUCH_LOCK, enabled).apply();
     }
 
     int getPinLength() {

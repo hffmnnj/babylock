@@ -27,6 +27,7 @@ Because a 4-digit PIN has only 10,000 possibilities, the hash is not the main de
 - `FLAG_SECURE` prevents screenshots and recent-app thumbnails of the lock screen.
 - On Android 8.0 and newer, `setShowWhenLocked(true)` and `setTurnScreenOn(true)` keep the lock screen above the keyguard after the display cycles, and the keyguard is dismissed when possible.
 - Device-owner mode removes the first-use confirmation dialog and lets Android disable the status bar. It is granted only by an explicit ADB command and can be revoked from the parent screen.
+- With inert touch mode enabled, `dispatchTouchEvent` consumes every touch while locked and the PIN pad is hidden. Volume Up is counted five times within three seconds to reveal the pad; volume events are consumed so they do not change media volume or give the child feedback. The pad hides again after 20 seconds without input. The PIN is still required to unlock, so guessing the reveal sequence alone is not enough.
 
 ## Out of scope
 

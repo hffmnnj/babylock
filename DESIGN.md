@@ -174,6 +174,7 @@ No shadows and no layered materials. Hierarchy comes from the paper-to-white ton
 - **Empty, error, offline, permission-denied, first run:** First run shows PIN setup; mismatched or short PINs show inline error text; a failed unlock shows a message and vibration; offline is the normal state.
 - **Panels and overlays:** Android's own pinning explanation dialog may appear once; after dismissal the lock screen is unchanged.
 - **Hover, focus, selection:** No hover on touch. Focus is cleared when leaving PIN setup so the keyboard does not cover the parent screen.
+- **Inert touch mode:** On by default. While locked, every touch is consumed and only the static title remains. Five Volume Up presses within three seconds reveal the PIN pad; it hides again after 20 seconds without input.
 - **Motion:** None beyond the system's 120ms pressed-state color change; no reduced-motion work is needed because there is no animation.
 
 ## Surfaces
@@ -186,7 +187,7 @@ No shadows and no layered materials. Hierarchy comes from the paper-to-white ton
 ### Lock screen
 
 - **Job:** Accept the PIN and give nothing else to interact with.
-- **Deviations:** Near-black ground, light status bar icons, `FLAG_SECURE`, appears above the keyguard, back press ignored.
+- **Deviations:** Near-black ground, light status bar icons, `FLAG_SECURE`, appears above the keyguard, back press ignored. In inert mode the keypad, dots, and cooldown text are absent and touches have no effect.
 
 ## Decisions
 
@@ -195,3 +196,4 @@ No shadows and no layered materials. Hierarchy comes from the paper-to-white ton
 | 2026-11-29 | Framework Views in Java, no AndroidX or Kotlin | Smallest auditable APK and dependency surface. |
 | 2026-11-29 | Lock task mode instead of a custom overlay | Android blocks home and recents; an overlay cannot. |
 | 2026-11-29 | No animation on the lock screen | The screen's only job is entering a PIN; motion is noise. |
+| 2026-11-29 | Inert touch mode with a volume-key reveal | A child can tap without any effect, while the parent still needs the PIN to unlock. |

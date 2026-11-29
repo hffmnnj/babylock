@@ -13,6 +13,8 @@
     <string name="parent_subtitle">Hand the phone to your child when you are ready.</string>
     <string name="lock_phone">Lock phone</string>
     <string name="change_pin">Change PIN</string>
+    <string name="touch_lock_label">Ignore taps while locked</string>
+    <string name="touch_lock_hint">To unlock: press Volume Up 5 times, then enter your PIN.</string>
     <string name="release_ownership">Remove device ownership</string>
     <string name="ownership_removed">Device ownership removed</string>
     <string name="ownership_remove_failed">Could not remove device ownership</string>

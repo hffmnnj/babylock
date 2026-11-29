@@ -8,14 +8,19 @@ import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.SystemClock;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.Settings;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -30,6 +35,9 @@ public class MainActivity extends Activity {
 
     private static final int MIN_PIN_LENGTH = 4;
     private static final int MAX_PIN_LENGTH = 8;
+    private static final int REVEAL_PRESSES = 5;
+    private static final long REVEAL_WINDOW_MS = 3_000L;
+    private static final long REVEAL_VISIBLE_MS = 20_000L;
 
     private PinStore pinStore;
     private DevicePolicyManager devicePolicyManager;
@@ -43,6 +51,8 @@ public class MainActivity extends Activity {
     private EditText pinConfirm;
     private TextView setupMessage;
     private TextView statusText;
+    private CheckBox touchLockToggle;
+    private TextView touchLockHint;
     private TextView lockMessage;
     private TextView cooldownText;
     private LinearLayout pinDots;
@@ -50,6 +60,10 @@ public class MainActivity extends Activity {
 
     private Screen screen = Screen.SETUP;
     private boolean changingPin;
+    private boolean touchLockEnabled = true;
+    private boolean keypadRevealed;
+    private int volumePresses;
+    private long firstVolumePressAt;
     private int pinLength;
     private final StringBuilder entered = new StringBuilder();
     private final Handler handler = new Handler();
@@ -61,6 +75,16 @@ public class MainActivity extends Activity {
             }
             updateCooldownText();
             handler.postDelayed(this, 500L);
+        }
+    };
+    private final Runnable hideKeypad = new Runnable() {
+        @Override
+        public void run() {
+            if (screen == Screen.LOCKED && touchLockEnabled && keypadRevealed
+                    && entered.length() == 0) {
+                keypadRevealed = false;
+                applyLockUi();
+            }
         }
     };
 
@@ -80,6 +104,8 @@ public class MainActivity extends Activity {
         pinConfirm = findViewById(R.id.pinConfirm);
         setupMessage = findViewById(R.id.setupMessage);
         statusText = findViewById(R.id.statusText);
+        touchLockToggle = findViewById(R.id.touchLockToggle);
+        touchLockHint = findViewById(R.id.touchLockHint);
         lockMessage = findViewById(R.id.lockMessage);
         cooldownText = findViewById(R.id.cooldownText);
         pinDots = findViewById(R.id.pinDots);
@@ -111,6 +137,16 @@ public class MainActivity extends Activity {
             }
         });
 
+        touchLockToggle.setChecked(pinStore.isTouchLockEnabled());
+        updateTouchLockHint();
+        touchLockToggle.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton button, boolean checked) {
+                pinStore.setTouchLockEnabled(checked);
+                updateTouchLockHint();
+            }
+        });
+
         buildKeypad();
         showScreen(pinStore.hasPin() ? Screen.PARENT : Screen.SETUP);
     }
@@ -118,6 +154,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         handler.removeCallbacks(cooldownTick);
+        handler.removeCallbacks(hideKeypad);
         super.onDestroy();
     }
 
@@ -127,6 +164,38 @@ public class MainActivity extends Activity {
             return;
         }
         super.onBackPressed();
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (screen == Screen.LOCKED && touchLockEnabled && !keypadRevealed) {
+            return true;
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (screen == Screen.LOCKED && touchLockEnabled && !keypadRevealed) {
+            if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
+                long now = SystemClock.elapsedRealtime();
+                if (volumePresses == 0 || now - firstVolumePressAt > REVEAL_WINDOW_MS) {
+                    volumePresses = 1;
+                    firstVolumePressAt = now;
+                } else {
+                    volumePresses++;
+                }
+                if (volumePresses >= REVEAL_PRESSES) {
+                    volumePresses = 0;
+                    revealKeypad();
+                }
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_BACK) {
+                return true;
+            }
+        }
+        return super.onKeyDown(keyCode, event);
     }
 
     private void showScreen(Screen next) {
@@ -146,19 +215,52 @@ public class MainActivity extends Activity {
             applyTheme(false);
         } else if (next == Screen.PARENT) {
             changingPin = false;
+            touchLockToggle.setChecked(pinStore.isTouchLockEnabled());
+            updateTouchLockHint();
             updateStatus();
             applyTheme(false);
         } else {
             entered.setLength(0);
+            touchLockEnabled = pinStore.isTouchLockEnabled();
+            keypadRevealed = !touchLockEnabled;
+            volumePresses = 0;
+            handler.removeCallbacks(hideKeypad);
             pinLength = pinStore.getPinLength();
             buildDots();
             lockMessage.setText(R.string.locked_message);
             updateCooldownText();
+            applyLockUi();
             applyTheme(true);
             enterKiosk();
             handler.removeCallbacks(cooldownTick);
             handler.post(cooldownTick);
         }
+    }
+
+    private void applyLockUi() {
+        int visibility = keypadRevealed ? View.VISIBLE : View.GONE;
+        lockMessage.setVisibility(visibility);
+        pinDots.setVisibility(visibility);
+        cooldownText.setVisibility(visibility);
+        keypad.setVisibility(visibility);
+    }
+
+    private void revealKeypad() {
+        keypadRevealed = true;
+        entered.setLength(0);
+        renderDots();
+        applyLockUi();
+        vibrate();
+        scheduleKeypadHide();
+    }
+
+    private void scheduleKeypadHide() {
+        handler.removeCallbacks(hideKeypad);
+        handler.postDelayed(hideKeypad, REVEAL_VISIBLE_MS);
+    }
+
+    private void updateTouchLockHint() {
+        touchLockHint.setVisibility(touchLockToggle.isChecked() ? View.VISIBLE : View.GONE);
     }
 
     private void buildKeypad() {
@@ -222,6 +324,9 @@ public class MainActivity extends Activity {
     }
 
     private void onKey(String key) {
+        if (touchLockEnabled && keypadRevealed) {
+            scheduleKeypadHide();
+        }
         if ("del".equals(key)) {
             if (entered.length() > 0) {
                 entered.deleteCharAt(entered.length() - 1);
@@ -333,6 +438,8 @@ public class MainActivity extends Activity {
 
     private void exitKiosk() {
         handler.removeCallbacks(cooldownTick);
+        handler.removeCallbacks(hideKeypad);
+        volumePresses = 0;
         try {
             stopLockTask();
         } catch (IllegalStateException | SecurityException e) {

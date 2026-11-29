@@ -14,18 +14,19 @@ The "baby lock" apps on the Play Store ask for permissions and ship SDKs that ar
 - Full-screen kiosk lock using Android's own screen pinning (lock task mode). Home, recents, and the back button do not get you out of it.
 - The lock screen appears above the system keyguard after the screen is turned off and on, and screenshots of it are blocked.
 - Rate limiting: five wrong PINs trigger a 30-second cooldown.
+- Inert touch mode (on by default): while locked, the screen ignores every tap. The parent presses Volume Up five times within three seconds to reveal the PIN pad, then enters the PIN. The pad hides again after 20 seconds of inactivity.
 - Optional device-owner mode for a stronger lock, with a button to remove ownership again.
 - No `INTERNET` permission. No backups of the PIN. Nothing is copied off the device.
 
 ## Download and install
 
-Get `BabyLock-v1.0.0.apk` from the [latest release](../../releases/latest).
+Get `BabyLock-v1.0.1.apk` from the [latest release](../../releases/latest).
 
 Verify it before installing:
 
 ```sh
-sha256sum BabyLock-v1.0.0.apk
-# 8d0618358b2ebe072d47edad56c7b8a13b7c2af919d21fc1fd96ff138c9e4061
+sha256sum BabyLock-v1.0.1.apk
+# 31aff627e71422e7ff8f1daa2dde616738569b173811bacc999561864106f7ca
 
 apksigner verify --print-certs BabyLock-v1.0.0.apk
 # Signer certificate SHA-256 digest:
@@ -66,7 +67,9 @@ To undo it, unlock the app and tap **Remove device ownership** on the parent scr
 ## Using it
 
 - **Lock phone** switches to the kiosk screen and hands control to Android's lock task mode.
-- Enter the PIN on the keypad to unlock. The correct PIN exits kiosk mode and returns to the parent screen.
+- With **Ignore taps while locked** enabled (the default), the screen shows only a static message. Press Volume Up five times within three seconds to reveal the PIN pad, then enter the PIN. The pad hides again after 20 seconds without a tap.
+- With that toggle off, the PIN pad is visible immediately and taps work as before.
+- The correct PIN exits kiosk mode and returns to the parent screen.
 - **Change PIN** is available only after unlocking.
 
 ## What it does not do
@@ -97,7 +100,7 @@ There are no AndroidX, Kotlin, or third-party runtime dependencies.
 
 ## Layout
 
-- `MainActivity.java` — the three screens and the kiosk lifecycle.
+- `MainActivity.java` — the three screens, the kiosk lifecycle, and the inert-touch reveal sequence.
 - `PinStore.java` — PIN hashing and failed-attempt cooldown.
 - `DeviceAdmin.java` — receiver for optional device ownership.
 - `res/` — colors, sizes, strings, and drawables. Design decisions are in [DESIGN.md](DESIGN.md).
